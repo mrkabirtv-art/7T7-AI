@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#07111e"><title>7T7 AI</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#07111e;color:#e7f7ff;font:16px system-ui,sans-serif}
+main{max-width:760px;margin:auto;min-height:100dvh;display:flex;flex-direction:column;border-inline:1px solid #17475a}
+header{padding:16px;background:#0b1b2a;border-bottom:1px solid #17475a;display:flex;align-items:center;gap:12px}
+.logo{background:#123c45;color:#54f2c8;border-radius:12px;padding:10px;font-weight:800}
+small,.muted{color:#9bbbc9}.hero{text-align:center;padding:24px;background:radial-gradient(ellipse at center,#124454,#07111e 70%)}
+.orb{margin:auto;border:2px solid #4de4cf;border-radius:50%;width:90px;height:90px;display:grid;place-items:center;color:#64f5db;font-size:38px;box-shadow:0 0 28px #1caeaa66}
+#chat{padding:16px;display:flex;flex-direction:column;gap:12px;flex:1;min-height:250px;max-height:55vh;overflow:auto}
+.bubble{padding:12px 14px;border-radius:16px;max-width:90%;white-space:pre-wrap;line-height:1.5}
+.ai{align-self:flex-start;background:#122c3d;border:1px solid #205064}.user{align-self:flex-end;background:#13544e;color:#d9fff5}
+footer{padding:14px;border-top:1px solid #17475a;background:#091725}
+form{display:flex;gap:8px}input{min-width:0;flex:1;background:#102536;color:white;border:1px solid #245065;border-radius:12px;padding:13px;font:inherit}
+button{border:0;border-radius:12px;padding:12px 15px;background:#39d9bb;color:#06211f;font-weight:700;cursor:pointer}
+#voice{background:#173b4c;color:#69edda}.status{font-size:12px;color:#83a9b8;margin-top:10px}
+</style></head>
+<body><main>
+<header><div class="logo">7T7</div><div><b>7T7 AI</b><br><small>Personal AI Assistant</small></div></header>
+<section class="hero"><div class="orb">✳</div><h2>Hello, I am 7T7 AI</h2><small>তোমার ব্যক্তিগত AI সহকারী</small></section>
+<section id="chat" aria-live="polite"><div class="bubble ai">হ্যালো! আমি 7T7 AI। আমাকে যেকোনো প্রশ্ন করতে পারো।</div></section>
+<footer><form id="form"><input id="message" maxlength="4000" placeholder="এখানে মেসেজ লিখুন..." autocomplete="off"><button type="submit">➤</button><button id="voice" type="button" aria-label="Voice input">🎙</button></form><div class="status" id="status">OpenAI API সংযোগের জন্য সার্ভার কনফিগার করুন।</div></footer>
+</main>
+<script>
+const chat=document.querySelector('#chat'),form=document.querySelector('#form'),input=document.querySelector('#message'),statusEl=document.querySelector('#status');
+function bubble(text,who){const el=document.createElement('div');el.className='bubble '+who;el.textContent=text;chat.append(el);chat.scrollTop=chat.scrollHeight;return el}
+async function send(text){const message=(text||input.value).trim();if(!message)return;input.value='';bubble(message,'user');const wait=bubble('উত্তর তৈরি হচ্ছে…','ai');statusEl.textContent='AI সার্ভারের সঙ্গে যোগাযোগ হচ্ছে…';
+try{const r=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message})});const data=await r.json();if(!r.ok)throw new Error(data.error||'Request failed');wait.textContent=data.reply;statusEl.textContent='● AI সংযুক্ত';}
+catch(e){wait.textContent=e.message||'সংযোগ করা যায়নি।';statusEl.textContent='সার্ভার সংযোগ পরীক্ষা করুন।';}}
+form.addEventListener('submit',e=>{e.preventDefault();send()});
+document.querySelector('#voice').addEventListener('click',()=>{const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){statusEl.textContent='এই ব্রাউজারে voice input সমর্থিত নয়।';return;}const rec=new SR();rec.lang='bn-BD';rec.onresult=e=>send(e.results[0][0].transcript);rec.onerror=()=>statusEl.textContent='ভয়েস নেওয়া যায়নি।';rec.start();statusEl.textContent='শুনছি…';});
+</script></body></html>
